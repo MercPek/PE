@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            height: 100vh;
+        }
+        #map {
+            flex: 2; /* Takes up about two-thirds */
+            background: #e0e0e0;
+        }
+        #controls {
+            flex: 1; /* Takes up about one-third */
+            display: flex;
+            flex-direction: column;
+            padding: 1em;
+        }
+    </style>
+    <title>Map App Layout</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+</head>
+<body>
+    <div id="map"></div>
+    <div id="controls">
+       <input type="text" id="addressInput" style="margin-bottom:10px"placeholder="Enter address">
+       <button id="searchButton">Search</button> 
+     
+       <div id="output" style="border: 1px solid black; padding: 10px; margin-top: 10px;"></div>
+             <select id="columnSelect" style="margin-top:10px">
+             <option>Select data type...</option>
+            <!-- Add options here -->
+            </select>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+            <span id="labelSliderL">MIN</span>
+            <span id="minLabelL"></span>
+            <input type="range" id="rangeSliderL" style="flex:1;">
+            <span id="maxLabelL"></span>
+                <div>
+                    Current: $<span id="currentValueL"></span>
+                </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+            <span id="labelSliderU">MAX</span>
+            <span id="minLabelU"></span>
+            <input type="range" id="rangeSliderU" style="flex:1;">
+            <span id="maxLabelU"></span>
+                <div>
+                    Current: $<span id="currentValueU"></span>
+                </div>
+        </div>
+        
+        <select id="resultSelect" style="margin-top:10px">
+             <option>Select data results...</option>
+            <!-- Add options here -->
+            </select>
+
+    </div>  
+
+<script>
+    var map = L.map('map').setView([47.6, -122.3], 10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© OpenStreetMap'
+}).addTo(map);
+</script>
+
+<script src="/static/myApplication.js"></script>
+
+</body>
+</html>

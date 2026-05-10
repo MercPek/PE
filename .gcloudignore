@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+.venv/
+
+# Development
+oldfiles/
+*.py[cod]
+*$py.class
+test_*.py
+check_*.py
+benchmark_*.py
+analyze_*.py
+compare_*.py
+fix_*.py
+finalize_*.py
+reorder_*.py
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Backup files
+appbackup.py
+app_backup_*.py
+app_json_*.py
+app_unified.py
+*.bak
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Data files not needed at runtime
+# Runtime uses: data/mercer_island_unified_compact.json, data/labels.json,
+# data/processed/master_properties.parquet, models/best_price_model.joblib
+data/*.xlsx
+data/mercer_island_unified.json
+data/processed/training_table.parquet
+data/*.geojson
+catboost_info/
+reports/
+notebooks/
+app/
+MercerPE_ICO.png
+*.docx
+*.txt
+!requirements.txt
+*.md
+!README.md
+.openclaw/
+.~lock.*

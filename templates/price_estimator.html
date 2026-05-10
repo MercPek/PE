@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mercer Price Estimator</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/MercerPE_ICON.png') }}?v={{ ico_version }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/MercerPE_ICON.png') }}?v={{ ico_version }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/price_estimator.css') }}?v={{ css_version }}">
+</head>
+<body>
+<div id="header">
+    <div id="brand">
+        <img id="brandIcon" src="{{ url_for('static', filename='images/MercerPE_ICON.png') }}?v={{ ico_version }}" alt="MercerPE">
+        <div>
+            <div id="brandName">MercerPE</div>
+            <div id="brandTag">House price estimator</div>
+        </div>
+    </div>
+    <div id="topTabs" role="tablist" aria-label="Pricing mode">
+        <button class="topTab active" data-tab="history" type="button">Price History</button>
+        <button class="topTab" data-tab="agent" type="button">Agent Pricing</button>
+    </div>
+</div>
+
+<div id="map"></div>
+<button id="gpsBtn" title="Use my location">📍 My Location</button>
+
+<div id="sheet">
+    <div id="grabber"></div>
+
+    <div id="historyView" class="tabView active">
+        <div id="summaryHeader">
+            <div>
+                <div class="eyebrow">Estimate House Price in History</div>
+                <div id="selectedAddress" class="hidden"></div>
+            </div>
+        </div>
+
+        <div class="inputBlock">
+            <input id="addressInput" placeholder="Enter an address or tap on map to select a house" autocomplete="off">
+            <button id="estimateBtn">Estimate</button>
+        </div>
+
+        <div class="inputGrid">
+            <label>Month
+                <select id="monthInput"></select>
+            </label>
+            <label>Year
+                <input id="yearInput" type="number" min="1990" max="2035" value="2026">
+            </label>
+            <label class="modelLabel">Model
+                <select id="modelInput"></select>
+            </label>
+        </div>
+
+        <div id="status">Map loading…</div>
+
+        <div id="estimateCard" class="hidden">
+            <div class="estimateTopline">
+                <div>
+                    <div class="priceLabel">AVM Estimate</div>
+                    <div class="price" id="priceValue">—</div>
+                </div>
+                <button id="reportBtn" disabled>Detailed Report</button>
+            </div>
+            <div class="range" id="priceRange">—</div>
+            <div class="model" id="modelUsed">—</div>
+            <div class="facts" id="quickFacts"></div>
+        </div>
+    </div>
+
+    <div id="agentPricingView" class="tabView hidden">
+        <section class="agentPanel">
+            <p class="agentIntro">Blend the AVM estimate with agent-selected comparable homes and market adjustments.</p>
+
+            <div class="agentStep">
+                <div class="agentStepNum">Step 1</div>
+                <div class="agentStepTitle">Subject house and AVM estimate <strong id="agentAvmValue">—</strong></div>
+                <div class="agentAddressRow">
+                    <input id="agentAddressInput" placeholder="Enter subject address">
+                    <button id="agentRunBtn" type="button">Run AVM</button>
+                </div>
+            </div>
+
+            <div class="agentStep">
+                <div class="agentStepNum">Step 2</div>
+                <div class="agentStepTitle">Agent selection from suggested houses</div>
+                <div id="agentCompChecks" class="agentCheckList">Run AVM to see suggested houses.</div>
+                <div class="agentAddressRow addCompRow">
+                    <input id="agentAddCompInput" placeholder="Add comp by address or tap map">
+                    <button id="agentAddCompBtn" type="button">Add Comp</button>
+                </div>
+                <div class="agentHint">Tip: while on Agent Pricing, tap a house on the map to add it as a comp.</div>
+            </div>
+
+            <div class="agentStep">
+                <div class="agentStepNum">Step 3</div>
+                <div class="agentStepTitle">Agent value adjustments</div>
+                <div class="adjustRow singleAdjustInput">
+                    <input id="adjustTextInput" placeholder="e.g. New driveway +5000 or -2000">
+                    <button id="addAdjustmentBtn" type="button">Add</button>
+                </div>
+                <div id="adjustmentList" class="adjustmentList">No adjustments yet.</div>
+                <button id="blendEstimateBtn" type="button">Generate Blended Estimate</button>
+                <div id="blendedTable" class="blendTable hidden"></div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/price_estimator.js') }}?v={{ js_version }}"></script>
+</body>
+</html>

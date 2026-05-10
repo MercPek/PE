@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercer Island Property Browser</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+        }
+        
+        /* FILTER PANEL */
+        .filter-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .filter-section {
+            margin-bottom: 25px;
+        }
+        
+        .filter-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr 80px 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        select, input[type="text"], input[type="number"], input[type="date"] {
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #4A90E2;
+        }
+        
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: #4A90E2;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #357ABD;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-add {
+            background: transparent;
+            color: #4A90E2;
+            border: 1px dashed #4A90E2;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        
+        .btn-add:hover {
+            background: #f0f7ff;
+        }
+        
+        /* PERMIT FILTER SECTION */
+        .permit-section {
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            background: #fafafa;
+        }
+        
+        .permit-section h4 {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .permit-hint {
+            font-size: 12px;
+            color: #999;
+            font-style: italic;
+            margin-bottom: 12px;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        /* RESULTS PANEL */
+        .results-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .results-count {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .results-grid {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .result-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .result-card:hover {
+            border-color: #4A90E2;
+            box-shadow: 0 2px 8px rgba(74,144,226,0.2);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .result-address {
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .result-price {
+            font-size: 16px;
+            color: #4A90E2;
+            font-weight: 600;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .result-badge {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 6px;
+            margin-top: 8px;
+        }
+        
+        .badge-permits {
+            background: #e3f2fd;
+            color: #1976D2;
+        }
+        
+        .badge-slope {
+            background: #fff3e0;
+            color: #F57C00;
+        }
+        
+        /* MAP */
+        #map {
+            height: 400px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏘️ Mercer Island Property Browser</h1>
+        
+        <div class="layout">
+            <!-- FILTER PANEL -->
+            <div class="filter-panel">
+                <div class="filter-section">
+                    <h3>Property Filters</h3>
+                    <div id="propertyFilters">
+                        <!-- Dynamic property filters -->
+                    </div>
+                    <button class="btn-add" onclick="addPropertyFilter()">+ Add Filter</button>
+                </div>
+                
+                <div class="filter-section permit-section">
+                    <h3>📋 Permit History</h3>
+                    <p class="permit-hint">Show parcels where ANY permit matches:</p>
+                    
+                    <div id="permitFilters">
+                        <!-- Dynamic permit filters -->
+                    </div>
+                    <button class="btn-add" onclick="addPermitFilter()">+ Add Permit Filter</button>
+                </div>
+                
+                <div class="filter-actions">
+                    <button class="btn-primary" onclick="applyFilters()" style="flex:1">Apply Filters</button>
+                    <button class="btn-secondary" onclick="clearFilters()">Clear</button>
+                </div>
+            </div>
+            
+            <!-- RESULTS PANEL -->
+            <div class="results-panel">
+                <div class="results-header">
+                    <div class="results-count" id="resultsCount">Loading...</div>
+                    <button class="btn-secondary" onclick="toggleMap()">Toggle Map</button>
+                </div>
+                
+                <div id="map" style="display:none;"></div>
+                
+                <div class="results-grid" id="resultsGrid">
+                    <div class="loading">Configure filters and click "Apply Filters"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let metadata = {};
+        let map = null;
+        let markers = [];
+        
+        // Load metadata on page load
+        fetch('/api/metadata')
+            .then(r => r.json())
+            .then(data => {
+                metadata = data;
+                initFilters();
+                document.getElementById('resultsCount').textContent = `${metadata.metadata.total_parcels.toLocaleString()} total parcels`;
+            });
+        
+        function initFilters() {
+            // Add default property filters
+            addPropertyFilter('Bedrooms', '>=', '4');
+            addPropertyFilter('Slope %', '<=', '15');
+        }
+        
+        function addPropertyFilter(field = '', operator = '>=', value = '') {
+            const container = document.getElementById('propertyFilters');
+            const row = document.createElement('div');
+            row.className = 'filter-row';
+            
+            const fields = metadata.fields.property_numeric || [];
+            
+            row.innerHTML = `
+                <select class="prop-field">
+                    <option value="">Select Field...</option>
+                    ${fields.map(f => `<option value="${f}" ${f === field ? 'selected' : ''}>${f}</option>`).join('')}
+                </select>
+                <select class="prop-op">
+                    <option value=">=" ${operator === '>=' ? 'selected' : ''}>>=</option>
+                    <option value="<=" ${operator === '<=' ? 'selected' : ''}><=</option>
+                    <option value=">" ${operator === '>' ? 'selected' : ''}>&gt;</option>
+                    <option value="<" ${operator === '<' ? 'selected' : ''}>&lt;</option>
+                    <option value="=" ${operator === '=' ? 'selected' : ''}>=</option>
+                </select>
+                <input type="number" class="prop-val" placeholder="Value" value="${value}">
+            `;
+            
+            container.appendChild(row);
+        }
+        
+        function addPermitFilter(field = '', operator = 'contains', value = '') {
+            const container = document.getElementById('permitFilters');
+            const row = document.createElement('div');
+            row.className = 'filter-row';
+            
+            const textFields = metadata.fields.permit_text || [];
+            const dateFields = metadata.fields.permit_date || [];
+            
+            row.innerHTML = `
+                <select class="permit-field" onchange="updatePermitOperator(this)">
+                    <option value="">Select Field...</option>
+                    <optgroup label="Text Fields">
+                        ${textFields.map(f => `<option value="${f}" ${f === field ? 'selected' : ''}>${f}</option>`).join('')}
+                    </optgroup>
+                    <optgroup label="Date Fields">
+                        ${dateFields.map(f => `<option value="${f}" data-type="date" ${f === field ? 'selected' : ''}>${f}</option>`).join('')}
+                    </optgroup>
+                </select>
+                <select class="permit-op">
+                    <option value="contains" ${operator === 'contains' ? 'selected' : ''}>contains</option>
+                    <option value="equals" ${operator === 'equals' ? 'selected' : ''}>equals</option>
+                    <option value="after" ${operator === 'after' ? 'selected' : ''}>after</option>
+                    <option value="before" ${operator === 'before' ? 'selected' : ''}>before</option>
+                </select>
+                <input type="text" class="permit-val" placeholder="Value" value="${value}">
+            `;
+            
+            container.appendChild(row);
+        }
+        
+        function updatePermitOperator(selectEl) {
+            const row = selectEl.closest('.filter-row');
+            const opSelect = row.querySelector('.permit-op');
+            const valInput = row.querySelector('.permit-val');
+            
+            const selectedOption = selectEl.options[selectEl.selectedIndex];
+            const isDate = selectedOption.dataset.type === 'date';
+            
+            if (isDate) {
+                opSelect.innerHTML = `
+                    <option value="after">after</option>
+                    <option value="before">before</option>
+                    <option value="equals">equals</option>
+                `;
+                valInput.type = 'date';
+            } else {
+                opSelect.innerHTML = `
+                    <option value="contains">contains</option>
+                    <option value="equals">equals</option>
+                    <option value="starts_with">starts with</option>
+                    <option value="ends_with">ends with</option>
+                `;
+                valInput.type = 'text';
+            }
+        }
+        
+        function applyFilters() {
+            // Collect property filters
+            const propertyFilters = [];
+            document.querySelectorAll('#propertyFilters .filter-row').forEach(row => {
+                const field = row.querySelector('.prop-field').value;
+                const operator = row.querySelector('.prop-op').value;
+                const value = row.querySelector('.prop-val').value;
+                
+                if (field && value) {
+                    propertyFilters.push({ field, operator, value });
+                }
+            });
+            
+            // Collect permit filters
+            const permitFilters = [];
+            document.querySelectorAll('#permitFilters .filter-row').forEach(row => {
+                const field = row.querySelector('.permit-field').value;
+                const operator = row.querySelector('.permit-op').value;
+                const value = row.querySelector('.permit-val').value;
+                
+                if (field && value) {
+                    permitFilters.push({ field, operator, value });
+                }
+            });
+            
+            // Send to API
+            fetch('/api/filter', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    property: propertyFilters,
+                    permits: permitFilters
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                displayResults(data);
+            });
+        }
+        
+        function displayResults(data) {
+            const count = document.getElementById('resultsCount');
+            const grid = document.getElementById('resultsGrid');
+            
+            count.textContent = `Showing ${data.count.toLocaleString()} results`;
+            
+            if (data.count === 0) {
+                grid.innerHTML = '<div class="loading">No results found. Try adjusting your filters.</div>';
+                return;
+            }
+            
+            grid.innerHTML = data.results.map(item => {
+                const p = item.data;
+                const permitCount = p.permits ? p.permits.length : 0;
+                const slope = p.geo ? p.geo['Slope %'] : 0;
+                
+                return `
+                    <div class="result-card" onclick="showParcel('${item.parcelId}')">
+                        <div class="result-header">
+                            <div class="result-address">${p.Address || 'N/A'}</div>
+                            <div class="result-price">$${(p['Sale Amount'] || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="result-details">
+                            <div>${p.Bedrooms || 0} bed / ${p.Bathrooms || 0} bath</div>
+                            <div>${(p['House Size'] || 0).toLocaleString()} sq ft</div>
+                            <div>${(p['Lot Size'] || 0).toLocaleString()} lot</div>
+                        </div>
+                        <div>
+                            ${permitCount > 0 ? `<span class="result-badge badge-permits">${permitCount} permits</span>` : ''}
+                            ${slope > 0 ? `<span class="result-badge badge-slope">${slope.toFixed(1)}% slope</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Update map if visible
+            if (map) {
+                updateMap(data.results);
+            }
+        }
+        
+        function clearFilters() {
+            document.getElementById('propertyFilters').innerHTML = '';
+            document.getElementById('permitFilters').innerHTML = '';
+            document.getElementById('resultsGrid').innerHTML = '<div class="loading">Configure filters and click "Apply Filters"</div>';
+            document.getElementById('resultsCount').textContent = `${metadata.metadata.total_parcels.toLocaleString()} total parcels`;
+            initFilters();
+        }
+        
+        function showParcel(parcelId) {
+            window.open(`/api/parcel/${parcelId}`, '_blank');
+        }
+        
+        function toggleMap() {
+            const mapDiv = document.getElementById('map');
+            const isVisible = mapDiv.style.display !== 'none';
+            
+            if (isVisible) {
+                mapDiv.style.display = 'none';
+            } else {
+                mapDiv.style.display = 'block';
+                if (!map) {
+                    initMap();
+                }
+            }
+        }
+        
+        function initMap() {
+            map = L.map('map').setView([47.57, -122.22], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+        }
+        
+        function updateMap(results) {
+            if (!map) return;
+            
+            // Clear existing markers
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+            
+            // Add new markers
+            results.forEach(item => {
+                const geo = item.data.geo;
+                if (geo && geo.Latitude && geo.Longitude) {
+                    const marker = L.marker([geo.Latitude, geo.Longitude])
+                        .bindPopup(`<b>${item.data.Address}</b><br>$${(item.data['Sale Amount'] || 0).toLocaleString()}`)
+                        .addTo(map);
+                    markers.push(marker);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

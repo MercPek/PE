@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>MI Insider</title>
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='MIAppICON.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/nouislider@15.7.0/dist/nouislider.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.0/dist/nouislider.min.js"></script>
+
+    <style>
+        /* Top header spanning both sections */
+        .top-header {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-bottom: 2px solid #ddd;
+            min-height: 50px;
+        }
+        
+        .top-header > div:first-child {
+            flex: 1;
+            padding: 8px 0 8px 25px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-search {
+            flex: 2;
+            padding: 8px 0 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        #addressInput {
+            margin: 0;
+            flex: 1;
+        }
+        
+        /* Main wrapper for side-by-side layout */
+        .main-wrapper {
+            display: flex;
+            height: calc(100vh - 50px); /* Subtract header height */
+        }
+        
+        /* Property overlay on map */
+        .property-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 340px;
+            max-height: 550px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            overflow: hidden;
+        }
+        
+        .property-overlay-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .property-overlay-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            line-height: 20px;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        #selectedPropertyContent {
+            padding: 16px;
+            max-height: 340px;
+            overflow-y: auto;
+        }
+        
+        /* Property tabs */
+        .property-tabs {
+            display: flex;
+            border-bottom: 1px solid #dee2e6;
+            background: #f8f9fa;
+        }
+        
+        .property-tab {
+            flex: 1;
+            padding: 10px 16px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .property-tab:hover {
+            color: #333;
+            background: #e9ecef;
+        }
+        
+        .property-tab.active {
+            color: #4a90e2;
+            border-bottom-color: #4a90e2;
+            background: white;
+        }
+        
+        .property-tab-content {
+            padding: 16px;
+            max-height: 340px;
+            overflow-y: auto;
+        }
+        
+        .tab-pane {
+            display: none;
+        }
+        
+        .tab-pane.active {
+            display: block;
+        }
+        
+        /* Agent Insights styling */
+        .insight-label {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .insight-label.move-in-ready {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .insight-label.remodel-candidate {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .insight-label.potential-constraints {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .insight-label.standard {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .insight-section {
+            margin-bottom: 16px;
+        }
+        
+        .insight-section:last-child {
+            margin-bottom: 12px;
+        }
+        
+        .insight-section-title {
+            font-weight: 600;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .insight-signals {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .insight-signal {
+            padding: 6px 0;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .insight-signal.positive {
+            color: #333;
+        }
+        
+        .insight-signal.warning {
+            color: #333;
+        }
+        
+        .insight-signal.neutral {
+            color: #333;
+        }
+        
+        .insight-signal::before {
+            font-size: 14px;
+        }
+        
+        .insight-signal.positive::before {
+            content: '✔';
+            color: #28a745;
+        }
+        
+        .insight-signal.warning::before {
+            content: '⚠';
+            color: #ffc107;
+        }
+        
+        .insight-signal.neutral::before {
+            content: 'ℹ';
+            color: #6c757d;
+        }
+        
+        .insight-text {
+            font-size: 13px;
+            color: #333;
+            line-height: 1.7;
+            margin-bottom: 0;
+        }
+        
+        .insight-confidence {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e9ecef;
+            color: #495057;
+            white-space: nowrap;
+        }
+        
+        /* Filter status badge */
+        .filter-status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+        
+        .filter-status-badge.in-results {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .filter-status-badge.not-in-results {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        /* ADU/DADU Analysis Panel */
+        .cost-estimator-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .cost-estimator-btn:hover {
+            background: #357abd;
+        }
+        
+        #aduAnalysisContent {
+            font-size: 13px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .adu-potential {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .adu-potential.high {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .adu-potential.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .adu-potential.low,
+        .adu-potential.needs-review {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .adu-section {
+            margin-bottom: 14px;
+        }
+        
+        .adu-section-title {
+            font-weight: 600;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+        
+        .adu-item {
+            padding: 4px 0;
+            font-size: 12px;
+        }
+        
+        .adu-item.allowed {
+            color: #155724;
+        }
+        
+        .adu-item.allowed::before {
+            content: '✔ ';
+            color: #28a745;
+        }
+        
+        .adu-item.not-allowed {
+            color: #721c24;
+        }
+        
+        .adu-item.not-allowed::before {
+            content: '✖ ';
+            color: #dc3545;
+        }
+        
+        .adu-flag {
+            color: #856404;
+            font-size: 12px;
+            padding: 3px 0;
+        }
+        
+        .adu-flag::before {
+            content: '⚠ ';
+            color: #ffc107;
+        }
+        
+        .adu-disclaimer {
+            font-size: 11px;
+            color: #888;
+            font-style: italic;
+            margin-top: 12px;
+            padding-top: 8px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        /* Cost Estimator Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            background: #f8f9fa;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+            flex: 1;
+        }
+        
+        .modal-back-btn {
+            background: none;
+            border: none;
+            color: #4a90e2;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px 8px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s;
+        }
+        
+        .modal-back-btn:hover {
+            color: #357abd;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 32px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+        
+        .modal-close:hover {
+            color: #333;
+        }
+        
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: calc(85vh - 80px);
+        }
+        
+        .cost-summary {
+            background: #f8f9fa;
+            border: 2px solid #4a90e2;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .cost-range {
+            font-size: 28px;
+            font-weight: 700;
+            color: #4a90e2;
+            margin: 8px 0;
+        }
+        
+        .cost-section {
+            margin-bottom: 20px;
+        }
+        
+        .cost-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .cost-item-label {
+            font-weight: 500;
+        }
+        
+        .cost-item-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .cost-driver {
+            padding: 8px 12px;
+            margin: 6px 0;
+            border-radius: 4px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .cost-driver.positive {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .cost-driver.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .cost-driver.neutral {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .cost-driver::before {
+            font-size: 16px;
+        }
+        
+        .cost-driver.positive::before {
+            content: '✔';
+        }
+        
+        .cost-driver.warning::before {
+            content: '⚠';
+        }
+        
+        .cost-driver.neutral::before {
+            content: '•';
+        }
+        
+        .cost-disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #856404;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER SPANNING BOTH SECTIONS -->
+<div class="top-header">
+    <div class="header-brand">
+        <img src="{{ url_for('static', filename='MIAppICON.png') }}">
+        <div style="display:flex; flex-direction:column;">
+            <span style="font-size:18px; font-weight:600;">MI Insider</span>
+            <span style="font-size:11px; color:#888; margin-top:-2px;">Explore smarter property insights</span>
+        </div>
+    </div>
+    <div class="header-search">
+        <input id="addressInput" placeholder="Search address...">
+        <button id="searchButton" type="button">Search</button>
+        <div id="searchStatus"></div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT WRAPPER -->
+<div class="main-wrapper">
+
+<!-- CONTROL PANEL (LEFT SIDE) -->
+<div id="controls">
+
+    <!-- FILTER CARD (NO DATASET SELECTOR) -->
+    <div class="card">
+        <div class="card-title">Property Filters</div>
+
+        <div id="filtersContainer"></div>
+
+        <div class="row" style="margin-top:8px;">
+            <button id="addFilterBtn">+ Add Filter</button>
+            <button id="applyFilterBtn">Apply Filters</button>
+        </div>
+    </div>
+
+    <!-- DISPLAY SETTINGS -->
+    <div class="card">
+        <div class="card-title">Map View</div>
+
+        <div class="row">
+            <label><input type="checkbox" id="toggleCluster"> Cluster</label>
+            <label><input type="checkbox" id="toggleHeat"> Heat</label>
+            <label><input type="checkbox" id="toggleSlopes"> Slope</label>
+        </div>
+    </div>
+
+    <!-- BROWSE RESULTS -->
+    <div class="card">
+        <div class="card-title">Results</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+            <div id="browseStatus" style="font-size:12px; color:#666;"></div>
+            <button id="clearResultsBtn" class="clear-x-btn">×</button>
+        </div>
+        <select id="resultSelect" size="5"></select>
+    </div>
+
+    <!-- ADU/DADU ANALYSIS -->
+    <div class="card" id="aduAnalysisCard" style="display:none;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <div class="card-title" style="margin-bottom:0;">ADU Potential</div>
+            <button id="costEstimatorBtn" class="cost-estimator-btn">💰 Cost Estimator</button>
+        </div>
+        <div id="aduAnalysisContent"></div>
+    </div>
+
+</div>
+
+<!-- MAP PANEL (RIGHT SIDE) -->
+<div id="mapPanel">
+    <!-- SELECTED PROPERTY OVERLAY -->
+    <div class="property-overlay" id="selectedPropertyCard" style="display:none;">
+        <!-- Tabs with close button -->
+        <div class="property-tabs">
+            <button class="property-tab active" data-tab="property">Property</button>
+            <button class="property-tab" data-tab="insights">Agent Insights</button>
+            <button id="clearSelectionBtn" class="tab-close-btn">×</button>
+        </div>
+        
+        <!-- Tab Content -->
+        <div class="property-tab-content">
+            <div id="propertyTabContent" class="tab-pane active"></div>
+            <div id="insightsTabContent" class="tab-pane"></div>
+        </div>
+    </div>
+    
+    <div id="map"></div>
+</div>
+
+</div> <!-- end main-wrapper -->
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Cluster + Heat -->
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+<script type="module" src="{{ url_for('static', filename='app_unified.js') }}"></script>
+
+<!-- Cost Estimator Modal -->
+<div id="costEstimatorModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <button id="backFromCostModal" class="modal-back-btn">← Back</button>
+            <h2>💰 Cost Estimator</h2>
+            <button id="closeCostModal" class="modal-close">&times;</button>
+        </div>
+        <div id="costEstimatorContent" class="modal-body"></div>
+    </div>
+</div>
+
+</body>
+</html>

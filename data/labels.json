@@ -1,0 +1,27 @@
+{
+  "titles": {
+    "SiteAddr": "Address",
+    "SaleAmt": "Sale Amount",
+    "DocRcrdgDt": "Sold  Date",
+    "YrBlt": "Yr Built",
+    "YrBltEff": "Yr Renovated",
+    "FinTtlSqFt": "House Size",
+    "LotSqFt": "Lot Size",
+    "BedCt": "Bedrooms",
+    "BathTtlCt": "Bathrooms",
+    "StoriesCt": "Stories",
+    "WtrfntFt": "Water Frontage",
+    "ViewDsc": "View"
+  },
+  "spatial": {
+    "overlap_percentage": "Slope %"
+  },
+  "permits": {
+    "ParcelId": "Parcel ID",
+    "Contractor": "Contractor",
+    "Fees": "Fees",
+    "Description": "Description",
+    "Status": "Status",
+    "Date": "Date"
+  }
+}

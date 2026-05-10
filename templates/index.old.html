@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>MI Insider</title>
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='MIAppICON.png') }}">
+
+    <!-- ✅ Dashboard CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <!-- noUiSlider -->
+    <link href="https://cdn.jsdelivr.net/npm/nouislider@15.7.0/dist/nouislider.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.0/dist/nouislider.min.js"></script>
+
+</head>
+
+<body>
+
+<!-- CONTROL PANEL (LEFT SIDE) -->
+<div id="controls">
+
+    <!-- SELECTED PROPERTY PANEL -->
+    <div class="card" id="selectedPropertyCard" style="display:none;">
+        <div class="card-title">Selected Property</div>
+        <div id="selectedPropertyContent"></div>
+        <div class="row" style="margin-top:8px;">
+            <button id="clearSelectionBtn">Clear Selection</button>
+        </div>
+    </div>
+
+    <!-- DATASET CARD -->
+    <div class="card">
+        <div class="card-title">Dataset</div>
+        <div class="row">
+            <select id="datasetSelect">
+                <option value="sfr">Houses</option>
+                <option value="permits">Permits</option>
+                <option value="combined">All Data</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- FILTER CARD -->
+    <div class="card">
+        <div class="card-title">Filters</div>
+
+        <div id="filtersContainer"></div>
+
+        <div class="row" style="margin-top:8px;">
+            <button id="addFilterBtn">+ Add</button>
+            <button id="applyFilterBtn">Apply</button>
+        </div>
+    </div>
+
+    <!-- DISPLAY SETTINGS -->
+    <div class="card">
+        <div class="card-title">Display</div>
+
+        <div class="row">
+            <label><input type="checkbox" id="toggleCluster"> Cluster</label>
+            <label><input type="checkbox" id="toggleHeat"> Heat</label>
+            <label><input type="checkbox" id="toggleSlopes"> Slope</label>
+        </div>
+    </div>
+
+    <!-- BROWSE RESULTS -->
+    <div class="card">
+        <div class="card-title">Browse Results</div>
+        <div id="browseStatus" style="font-size:12px; color:#666; margin-bottom:4px;"></div>
+        <select id="resultSelect" size="8"></select>
+    </div>
+
+</div>
+
+<!-- MAP PANEL (RIGHT SIDE) -->
+<div id="mapPanel">
+    <!-- COMBINED HEADER WITH SEARCH -->
+    <div class="map-header">
+        <div class="header-brand">
+            <img src="{{ url_for('static', filename='MIAppICON.png') }}">
+            <span>MI Insider</span>
+        </div>
+        <div class="header-search">
+            <input id="addressInput" placeholder="Search address...">
+            <button id="searchButton" type="button">Search</button>
+            <div id="searchStatus"></div>
+        </div>
+    </div>
+
+    <!-- MAP -->
+    <div id="map"></div>
+</div>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Cluster + Heat -->
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+<!-- Your App JS -->
+<script src="{{ url_for('static', filename='myApplication.js') }}"></script>
+
+</body>
+</html>

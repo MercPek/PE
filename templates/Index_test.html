@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Excel Query</title>
+  </head>
+  <body>
+    <h1>Query Data</h1>
+    <label for="column">Choose a column:</label>
+    <select id="column"></select>
+    <br />
+    <label for="min">Min:</label>
+    <input type="number" id="min" />
+    <label for="max">Max:</label>
+    <input type="number" id="max" />
+    <button onclick="queryData()">Query</button>
+    <h2>Results:</h2>
+    <pre id="results"></pre>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

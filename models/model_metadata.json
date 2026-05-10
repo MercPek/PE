@@ -1,0 +1,7 @@
+{
+  "target_col": "sale_amount",
+  "sale_date_col": "sold_date",
+  "rows": 5689,
+  "sale_year_min": 1982,
+  "sale_year_max": 2026
+}

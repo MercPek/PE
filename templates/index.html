@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>MI Insider</title>
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='MIAppICON.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/nouislider@15.7.0/dist/nouislider.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.0/dist/nouislider.min.js"></script>
+
+    <style>
+        /* Hierarchical permit filter styling */
+        .permit-filter-section {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 8px;
+        }
+        
+        .permit-filter-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .permit-filter-hint {
+            font-size: 11px;
+            color: #999;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        
+        .permit-filter-row {
+            display: grid;
+            grid-template-columns: 1fr 80px 1fr;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        
+        .permit-filter-row select,
+        .permit-filter-row input {
+            padding: 6px;
+            font-size: 13px;
+        }
+        
+        .btn-add-permit {
+            background: transparent;
+            color: #007bff;
+            border: 1px dashed #007bff;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .btn-add-permit:hover {
+            background: #e7f3ff;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- CONTROL PANEL (LEFT SIDE) -->
+<div id="controls">
+
+    <!-- SELECTED PROPERTY PANEL -->
+    <div class="card" id="selectedPropertyCard" style="display:none;">
+        <div class="card-title">Selected Property</div>
+        <div id="selectedPropertyContent"></div>
+        <div class="row" style="margin-top:8px;">
+            <button id="clearSelectionBtn">Clear Selection</button>
+        </div>
+    </div>
+
+    <!-- FILTER CARD (NO DATASET SELECTOR) -->
+    <div class="card">
+        <div class="card-title">Property Filters</div>
+
+        <div id="filtersContainer"></div>
+
+        <div class="row" style="margin-top:8px;">
+            <button id="addFilterBtn">+ Add Filter</button>
+            <button id="applyFilterBtn">Apply Filters</button>
+        </div>
+    </div>
+
+    <!-- DISPLAY SETTINGS -->
+    <div class="card">
+        <div class="card-title">Display</div>
+
+        <div class="row">
+            <label><input type="checkbox" id="toggleCluster"> Cluster</label>
+            <label><input type="checkbox" id="toggleHeat"> Heat</label>
+            <label><input type="checkbox" id="toggleSlopes"> Slope</label>
+        </div>
+    </div>
+
+    <!-- BROWSE RESULTS -->
+    <div class="card">
+        <div class="card-title">Browse Results</div>
+        <div id="browseStatus" style="font-size:12px; color:#666; margin-bottom:4px;"></div>
+        <select id="resultSelect" size="8"></select>
+    </div>
+
+</div>
+
+<!-- MAP PANEL (RIGHT SIDE) -->
+<div id="mapPanel">
+    <!-- COMBINED HEADER WITH SEARCH -->
+    <div class="map-header">
+        <div class="header-brand">
+            <img src="{{ url_for('static', filename='MIAppICON.png') }}">
+            <span>MI Insider</span>
+        </div>
+        <div class="header-search">
+            <input id="addressInput" placeholder="Search address...">
+            <button id="searchButton" type="button">Search</button>
+            <div id="searchStatus"></div>
+        </div>
+    </div>
+
+    <!-- MAP -->
+    <div id="map"></div>
+</div>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Cluster + Heat -->
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+<script src="{{ url_for('static', filename='app_unified.js') }}"></script>
+
+</body>
+</html>

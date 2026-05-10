@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Estimate Report</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/MercerPE_ICON.png') }}?v={{ ico_version }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/MercerPE_ICON.png') }}?v={{ ico_version }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/price_estimator.css') }}?v={{ css_version }}">
+</head>
+<body class="reportBody">
+<div class="reportTop">
+    <button onclick="history.back()">← Back</button>
+    <div>
+        <div class="eyebrow">Detail Report</div>
+        <h1>Property Estimate</h1>
+    </div>
+</div>
+
+<main id="reportContent">
+    <div class="reportLoading">Loading report…</div>
+</main>
+
+<script src="{{ url_for('static', filename='js/price_report.js') }}?v={{ js_version }}"></script>
+</body>
+</html>

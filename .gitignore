@@ -1,0 +1,24 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Local/editor
+.vscode/
+.idea/
+*.swp
+
+# Generated / heavy source data not required at runtime
+catboost_info/
+reports/
+notebooks/
+data/*.xlsx
+data/*.geojson
+data/mercer_island_unified.json
+data/processed/training_table.parquet
+
+# OS
+.DS_Store
+Thumbs.db
